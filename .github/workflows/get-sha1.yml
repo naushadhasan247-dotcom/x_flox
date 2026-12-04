@@ -1,0 +1,16 @@
+name: Get Keystore and SHA1
+on:
+  workflow_dispatch:
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate Keystore & Print Details
+        run: |
+          keytool -genkey -v -keystore release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias xfloxkey -storepass xflox12345 -keypass xflox12345 -dname "CN=XFlox, OU=Dev, O=XFlox, L=India, S=JH, C=IN"
+          echo "=== COPY SHA-1 BELOW ==="
+          keytool -list -v -keystore release.jks -alias xfloxkey -storepass xflox12345 | grep SHA1
+          echo "=== COPY BASE64 BELOW ==="
+          base64 -w 0 release.jks
+          echo ""
+          
