@@ -22,38 +22,34 @@ jobs:
           fi
           chmod +x gradlew
 
-      - name: Auto-Fix Kotlin Syntax Errors & Inspect
+      - name: Auto-Fix Kotlin Errors
         run: |
           python3 - << 'EOF'
-          import os, re
+          import os
 
           f1 = "app/src/main/java/com/example/data/remote/WalletRemoteClient.kt"
           if os.path.exists(f1):
               with open(f1, "r", encoding="utf-8") as f:
-                  code = f.read()
-              print("=== WalletRemoteClient.kt (around line 91) ===")
-              lines = code.splitlines()
-              for idx in range(max(0, 80), min(len(lines), 130)):
-                  print(f"{idx+1}: {lines[idx]}")
-              if code.count("/*") > code.count("*/"):
-                  code += "\n*/\n"
-                  with open(f1, "w", encoding="utf-8") as f:
-                      f.write(code)
-                  print("FIXED: Closed unclosed comment in WalletRemoteClient.kt")
+                  lines = f.readlines()
+              fixed_lines = []
+              for idx, line in enumerate(lines):
+                  if idx >= 80 and line.strip() == "/**":
+                      continue
+                  fixed_lines.append(line)
+              with open(f1, "w", encoding="utf-8") as f:
+                  f.writelines(fixed_lines)
+              print("FIXED: Removed stray /** in WalletRemoteClient.kt")
 
           f2 = "app/src/main/java/com/example/ui/screens/ReelsAndStudiosScreens.kt"
           if os.path.exists(f2):
               with open(f2, "r", encoding="utf-8") as f:
                   code2 = f.read()
-              print("=== ReelsAndStudiosScreens.kt (around line 1054) ===")
-              lines2 = code2.splitlines()
-              for idx in range(max(0, 1040), min(len(lines2), 1070)):
-                  print(f"{idx+1}: {lines2[idx]}")
-              if "android.location.Location" not in code2 and "Location" in code2:
-                  code2 = code2.replace("package com.example.ui.screens", "package com.example.ui.screens\nimport android.location.Location", 1)
+              imports_to_add = "\nimport androidx.compose.material.icons.filled.Close\nimport android.location.Location\n"
+              if "icons.filled.Close" not in code2:
+                  code2 = code2.replace("package com.example.ui.screens", "package com.example.ui.screens" + imports_to_add, 1)
                   with open(f2, "w", encoding="utf-8") as f:
                       f.write(code2)
-                  print("FIXED: Added Location import in ReelsAndStudiosScreens.kt")
+                  print("FIXED: Added Close & Location imports in ReelsAndStudiosScreens.kt")
           EOF
 
       - name: Set up JDK 17
