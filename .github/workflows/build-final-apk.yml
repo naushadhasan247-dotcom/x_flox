@@ -25,7 +25,7 @@ jobs:
       - name: Auto-Fix Kotlin Errors Globally
         run: |
           python3 - << 'EOF'
-          import os
+          import os, re
 
           for root, dirs, files in os.walk("."):
               for fname in files:
@@ -33,22 +33,27 @@ jobs:
                   if fname == "WalletRemoteClient.kt":
                       with open(fpath, "r", encoding="utf-8") as f:
                           lines = f.readlines()
-                      # Line 85 ke baad koi bhi /* ya /** ho toh usko comment out kar dein
-                      for i in range(85, len(lines)):
+                      # Line 15 ke baad saare /*, /**, */ ko // mein badal dein
+                      for i in range(15, len(lines)):
                           lines[i] = lines[i].replace("/**", "//").replace("/*", "//").replace("*/", "//")
                       with open(fpath, "w", encoding="utf-8") as f:
                           f.writelines(lines)
-                      print("FIXED WalletRemoteClient.kt successfully at:", fpath)
+                      print("FIXED WalletRemoteClient.kt at:", fpath)
 
                   if fname == "ReelsAndStudiosScreens.kt":
                       with open(fpath, "r", encoding="utf-8") as f:
                           code2 = f.read()
-                      imports_to_add = "\nimport androidx.compose.material.icons.filled.Close\nimport android.location.Location\n"
                       if "icons.filled.Close" not in code2:
-                          code2 = code2.replace("package com.example.ui.screens", "package com.example.ui.screens" + imports_to_add, 1)
+                          code2 = re.sub(
+                              r'^(package\s+[^\n]+)',
+                              r'\1\nimport androidx.compose.material.icons.filled.Close\nimport android.location.Location',
+                              code2,
+                              count=1,
+                              flags=re.MULTILINE
+                          )
                           with open(fpath, "w", encoding="utf-8") as f:
                               f.write(code2)
-                          print("FIXED ReelsAndStudiosScreens.kt successfully at:", fpath)
+                          print("FIXED ReelsAndStudiosScreens.kt at:", fpath)
           EOF
 
       - name: Set up JDK 17
@@ -94,3 +99,4 @@ jobs:
         with:
           name: X-Flox-Release-APK
           path: app/build/outputs/apk/release/*.apk
+          
