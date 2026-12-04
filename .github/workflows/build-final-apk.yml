@@ -33,7 +33,8 @@ jobs:
                   if fname == "WalletRemoteClient.kt":
                       with open(fpath, "r", encoding="utf-8") as f:
                           lines = f.readlines()
-                      for i in range(len(lines)):
+                      # Sirf line 80 se 100 ke beech ke stray comment ko hatayein, top comment ko nahi
+                      for i in range(80, min(len(lines), 100)):
                           if "/*" in lines[i] and "*/" not in lines[i]:
                               lines[i] = lines[i].replace("/**", "//").replace("/*", "//")
                       with open(fpath, "w", encoding="utf-8") as f:
@@ -42,9 +43,13 @@ jobs:
 
                   if fname == "ReelsAndStudiosScreens.kt":
                       with open(fpath, "r", encoding="utf-8") as f:
-                          code2 = f.read()
-                      imports_to_add = "\nimport androidx.compose.material.icons.filled.Close\nimport android.location.Location\n"
-                      if "icons.filled.Close" not in code2:
+                          lines2 = f.readlines()
+                      print("=== ReelsAndStudiosScreens.kt around 1054 ===")
+                      for j in range(1048, min(len(lines2), 1060)):
+                          print(f"{j+1}: {lines2[j].rstrip()}")
+                      code2 = "".join(lines2)
+                      imports_to_add = "\nimport android.location.Location\nimport androidx.compose.material.icons.filled.LocationOn\n"
+                      if "import android.location.Location" not in code2:
                           code2 = code2.replace("package com.example.ui.screens", "package com.example.ui.screens" + imports_to_add, 1)
                           with open(fpath, "w", encoding="utf-8") as f:
                               f.write(code2)
