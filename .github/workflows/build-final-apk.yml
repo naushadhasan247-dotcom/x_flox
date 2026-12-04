@@ -22,31 +22,33 @@ jobs:
           fi
           chmod +x gradlew
 
-      - name: Auto-Fix Kotlin Errors
+      - name: Auto-Fix Kotlin Errors Globally
         run: |
           python3 - << 'EOF'
           import os
 
-          f1 = "app/src/main/java/com/example/data/remote/WalletRemoteClient.kt"
-          if os.path.exists(f1):
-              with open(f1, "r", encoding="utf-8") as f:
-                  lines = f.readlines()
-              for i in range(80, min(len(lines), 100)):
-                  lines[i] = lines[i].replace("/**", "//").replace("/*", "//")
-              with open(f1, "w", encoding="utf-8") as f:
-                  f.writelines(lines)
-              print("FIXED: Replaced stray /* in WalletRemoteClient.kt")
+          for root, dirs, files in os.walk("."):
+              for fname in files:
+                  fpath = os.path.join(root, fname)
+                  if fname == "WalletRemoteClient.kt":
+                      with open(fpath, "r", encoding="utf-8") as f:
+                          lines = f.readlines()
+                      for i in range(len(lines)):
+                          if "/*" in lines[i] and "*/" not in lines[i]:
+                              lines[i] = lines[i].replace("/**", "//").replace("/*", "//")
+                      with open(fpath, "w", encoding="utf-8") as f:
+                          f.writelines(lines)
+                      print("FIXED WalletRemoteClient.kt at:", fpath)
 
-          f2 = "app/src/main/java/com/example/ui/screens/ReelsAndStudiosScreens.kt"
-          if os.path.exists(f2):
-              with open(f2, "r", encoding="utf-8") as f:
-                  code2 = f.read()
-              imports_to_add = "\nimport androidx.compose.material.icons.filled.Close\nimport android.location.Location\n"
-              if "icons.filled.Close" not in code2:
-                  code2 = code2.replace("package com.example.ui.screens", "package com.example.ui.screens" + imports_to_add, 1)
-                  with open(f2, "w", encoding="utf-8") as f:
-                      f.write(code2)
-                  print("FIXED: Added Close & Location imports in ReelsAndStudiosScreens.kt")
+                  if fname == "ReelsAndStudiosScreens.kt":
+                      with open(fpath, "r", encoding="utf-8") as f:
+                          code2 = f.read()
+                      imports_to_add = "\nimport androidx.compose.material.icons.filled.Close\nimport android.location.Location\n"
+                      if "icons.filled.Close" not in code2:
+                          code2 = code2.replace("package com.example.ui.screens", "package com.example.ui.screens" + imports_to_add, 1)
+                          with open(fpath, "w", encoding="utf-8") as f:
+                              f.write(code2)
+                          print("FIXED ReelsAndStudiosScreens.kt at:", fpath)
           EOF
 
       - name: Set up JDK 17
