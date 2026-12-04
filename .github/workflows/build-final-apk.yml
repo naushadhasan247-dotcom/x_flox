@@ -62,10 +62,7 @@ jobs:
 
       - name: Create .env for App
         run: |
-          grep -E '^[A-Z_]+=.+' local.properties \
-
-            | grep -vE '^(GEMINI_API_KEY|OPENROUTER_API_KEY|CLOUDINARY_API_KEY|CLOUDINARY_API_SECRET)=' \
-            | sed -e 's/^GOOGLE_WEB_CLIENT_ID=/FIREBASE_WEB_CLIENT_ID=/' -e 's/^TRUECALLER_CLIENT_ID=/TRUECALLER_APP_KEY=/' > .env || true
+          grep -E '^[A-Z_]+=.+' local.properties | grep -vE '^(GEMINI_API_KEY|OPENROUTER_API_KEY|CLOUDINARY_API_KEY|CLOUDINARY_API_SECRET)=' | sed -e 's/^GOOGLE_WEB_CLIENT_ID=/FIREBASE_WEB_CLIENT_ID=/' -e 's/^TRUECALLER_CLIENT_ID=/TRUECALLER_APP_KEY=/' > .env || true
 
       - name: Build Signed Release APK
         run: |
@@ -80,4 +77,3 @@ jobs:
         with:
           name: X-Flox-Release-APK
           path: app/build/outputs/apk/release/*.apk
-          
