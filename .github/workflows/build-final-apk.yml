@@ -33,27 +33,24 @@ jobs:
                   if fname == "WalletRemoteClient.kt":
                       with open(fpath, "r", encoding="utf-8") as f:
                           lines = f.readlines()
-                      # Line 15 ke baad saare /*, /**, */ ko // mein badal dein
-                      for i in range(15, len(lines)):
-                          lines[i] = lines[i].replace("/**", "//").replace("/*", "//").replace("*/", "//")
+                      # Line 88 se aakhiri tak ke unclosed comment ko fix karein (upar line 1-87 ko bilkul na chhedein)
+                      for i in range(88, len(lines)):
+                          if "/*" in lines[i]:
+                              lines[i] = lines[i].replace("/**", "//").replace("/*", "//")
                       with open(fpath, "w", encoding="utf-8") as f:
                           f.writelines(lines)
-                      print("FIXED WalletRemoteClient.kt at:", fpath)
+                      print("FIXED WalletRemoteClient.kt (lines 88+)")
 
                   if fname == "ReelsAndStudiosScreens.kt":
                       with open(fpath, "r", encoding="utf-8") as f:
-                          code2 = f.read()
-                      if "icons.filled.Close" not in code2:
-                          code2 = re.sub(
-                              r'^(package\s+[^\n]+)',
-                              r'\1\nimport androidx.compose.material.icons.filled.Close\nimport android.location.Location',
-                              code2,
-                              count=1,
-                              flags=re.MULTILINE
-                          )
-                          with open(fpath, "w", encoding="utf-8") as f:
-                              f.write(code2)
-                          print("FIXED ReelsAndStudiosScreens.kt at:", fpath)
+                          lines2 = f.readlines()
+                      for idx in range(len(lines2)):
+                          if idx == 1053: # line 1054
+                              print("Line 1054 before:", lines2[idx].rstrip())
+                              lines2[idx] = lines2[idx].replace("Close", "androidx.compose.material.icons.Icons.Default.Close")
+                      with open(fpath, "w", encoding="utf-8") as f:
+                          f.writelines(lines2)
+                      print("FIXED ReelsAndStudiosScreens.kt line 1054")
           EOF
 
       - name: Set up JDK 17
@@ -99,4 +96,3 @@ jobs:
         with:
           name: X-Flox-Release-APK
           path: app/build/outputs/apk/release/*.apk
-          
